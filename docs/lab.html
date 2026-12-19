@@ -262,10 +262,17 @@ code{font-family:var(--mono);font-size:12px;color:#93c5fd}
     a.remove(); URL.revokeObjectURL(url);
   }
   function shortHex(u8, n=12) { return M.toHex(u8.subarray(0, n)) + '...'; }
-  function polyDigestHex(arr) {
+  function partyShareDigest(pt) {
     let h = 2166136261 >>> 0;
-    for (let i = 0; i < arr.length; i++) { h ^= (arr[i] & 0xff); h = Math.imul(h, 16777619) >>> 0; h ^= ((arr[i] >> 8) & 0xff); h = Math.imul(h, 16777619) >>> 0; }
-    return h.toString(16).padStart(8, '0') + '-' + ((arr[0] ^ arr[7] ^ arr[31]) >>> 0).toString(16).padStart(8, '0');
+    for (const sub of Object.values(pt.subs)) {
+      const arr = sub.s1[0];
+      for (let i = 0; i < arr.length; i++) {
+        h ^= (arr[i] & 0xff); h = Math.imul(h, 16777619) >>> 0;
+        h ^= ((arr[i] >> 8) & 0xff); h = Math.imul(h, 16777619) >>> 0;
+      }
+    }
+    const first = Object.values(pt.subs)[0].s1[0];
+    return h.toString(16).padStart(8, '0') + '-' + ((first[0] ^ first[7] ^ first[31]) >>> 0).toString(16).padStart(8, '0');
   }
 
   /* ==================== TAB SWITCHING ==================== */
@@ -318,7 +325,7 @@ code{font-family:var(--mono);font-size:12px;color:#93c5fd}
   function renderDsaUI() {
     document.getElementById('dsaEpochTag').textContent = 'EPOCH ' + dsaCl.epoch;
     document.getElementById('dsaPkHash').textContent = shortHex(dsaCl.pk, 16) + ' (1,952 B)';
-    document.getElementById('dsaShareHash').textContent = 's1[0]#' + polyDigestHex(dsaCl.parties[0].subs[1].s1[0]) + ' (Epoch ' + dsaCl.epoch + ')';
+    document.getElementById('dsaShareHash').textContent = 'C0-6sh#' + partyShareDigest(dsaCl.parties[0]) + ' (Epoch ' + dsaCl.epoch + ')';
 
     const box = document.getElementById('dsaNodes');
     box.innerHTML = '';
@@ -423,10 +430,10 @@ code{font-family:var(--mono);font-size:12px;color:#93c5fd}
   document.getElementById('btnDsaSign').addEventListener('click', runDsaSign);
   document.getElementById('btnDsaRefresh').addEventListener('click', () => {
     const pkBefore = M.toHex(dsaCl.pk);
-    const shBefore = polyDigestHex(dsaCl.parties[0].subs[1].s1[0]);
+    const shBefore = partyShareDigest(dsaCl.parties[0]);
     const ep = M.tdsa.refresh(dsaCl);
     const pkAfter = M.toHex(dsaCl.pk);
-    const shAfter = polyDigestHex(dsaCl.parties[0].subs[1].s1[0]);
+    const shAfter = partyShareDigest(dsaCl.parties[0]);
     const st = document.getElementById('dsaStatus');
     st.className = 'status-box ok';
     st.textContent = `Proactive Epoch Refresh -> Epoch ${ep} complete! Joint 1,952B PK is 100% invariant (${pkBefore === pkAfter}), while C0 share rotated ${shBefore} -> ${shAfter}.`;
