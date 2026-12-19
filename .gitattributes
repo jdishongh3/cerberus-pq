@@ -1,0 +1,5 @@
+include/**/*.h linguist-language=C
+src/**/*.c linguist-language=C
+tests/**/*.c linguist-language=C
+docs/** linguist-documentation
+Makefile linguist-documentation

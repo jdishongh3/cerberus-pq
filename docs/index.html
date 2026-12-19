@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cerberus-PQ — Zero-Dependency Pure C11 + AVX2 3-of-5 Threshold Post-Quantum MPC</title>
+<meta name="description" content="Zero-dependency Pure C11 (143 KB ELF) + 256-bit AVX2 Montgomery NTT implementation of 3-of-5 Threshold NIST FIPS 204 ML-DSA-65 & FIPS 203 ML-KEM-768 MPC with Identifiable Byzantine Abort, Proactive Share Refresh, 5-node TCP cluster, and live OpenSSL 3.6.5 verification.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "Cerberus-PQ",
+  "description": "Zero-dependency Pure C11 + 256-bit AVX2 Montgomery NTT 3-of-5 Threshold Post-Quantum MPC engine for NIST FIPS 204 ML-DSA-65 and FIPS 203 ML-KEM-768 with Identifiable Byzantine Abort, Proactive Epoch Share Refresh, Threshold X.509v3 CA, and live 5-node TCP cluster.",
+  "programmingLanguage": "C11",
+  "license": "https://opensource.org/licenses/MIT",
+  "codeRepository": "https://github.com/jdishongh3/cerberus-pq",
+  "url": "https://jdishongh3.github.io/cerberus-pq/",
+  "author": {
+    "@type": "Person",
+    "name": "Jacob William Dishongh",
+    "url": "https://github.com/jdishongh3"
+  }
+}
+</script>
+<style>
+:root{
+  --bg:#060910;--panel:#0d131f;--card:#121b2d;--ink:#eef3fc;--mut:#93a4be;--line:#22304a;
+  --accent:#38bdf8;--accent2:#818cf8;--ok:#22c55e;--mono:'JetBrains Mono','Fira Code',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 640px at 78% -12%,rgba(56,189,248,.14),transparent 60%),radial-gradient(900px 540px at 10% 10%,rgba(129,140,248,.10),transparent 55%),var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,-apple-system,sans-serif;overflow-x:hidden}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1160px;margin:0 auto;padding:28px 20px 72px}
+nav{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:17px;letter-spacing:-.02em}
+.logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#0284c7,#6366f1);display:grid;place-items:center;color:#fff;font-size:15px;box-shadow:0 0 22px rgba(56,189,248,.3)}
+.nav-links{display:flex;gap:8px;flex-wrap:wrap}
+.nav-links a{padding:7px 13px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font-size:12.5px;font-weight:600}
+.nav-links a:hover{border-color:var(--accent);text-decoration:none}
+
+.hero{padding:44px 0 28px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:999px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35);color:#7dd3fc;font-size:12px;font-weight:700;margin-bottom:16px}
+h1{margin:0 0 14px;font-size:clamp(30px,4.5vw,48px);line-height:1.1;letter-spacing:-.03em}
+.lead{max-width:860px;color:var(--mut);font-size:16.5px;margin:0 0 24px}
+.cta-row{display:flex;gap:10px;flex-wrap:wrap}
+.cta{padding:11px 18px;border-radius:10px;font-weight:700;font-size:13.5px;border:1px solid var(--accent);background:linear-gradient(135deg,#0284c7,#4f46e5);color:#fff}
+.cta:hover{filter:brightness(1.08);text-decoration:none}
+.cta.sec{background:var(--panel);border-color:var(--line);color:var(--ink)}
+.cta.sec:hover{border-color:var(--accent)}
+
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:26px 0 32px}
+@media(max-width:980px){.kpis{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 14px}
+.kpi .val{font:800 22px/1.15 Inter,system-ui,sans-serif;color:#7dd3fc;letter-spacing:-.02em}
+.kpi .val.ok{color:var(--ok)}
+.kpi .lbl{font-size:11.5px;color:var(--mut);margin-top:5px}
+
+h2{font-size:21px;margin:34px 0 14px;letter-spacing:-.02em}
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:920px){.pillars{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.pillars{grid-template-columns:1fr}}
+.pillar{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.pillar h3{margin:0 0 8px;font-size:15.5px;color:#e0f2fe}
+.pillar p{margin:0;color:var(--mut);font-size:13.5px}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+td.num{font-family:var(--mono);color:#bae6fd}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(34,197,94,.14);color:#86efac;border:1px solid rgba(34,197,94,.3)}
+
+.arch-box{background:#070b13;border:1px solid var(--line);border-radius:12px;padding:16px 18px;font:12.5px/1.55 var(--mono);color:#cbd5e1;overflow-x:auto;white-space:pre;margin-top:12px}
+footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);color:var(--mut);font-size:12.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="brand"><div class="logo">C3</div><span>Cerberus-PQ</span></div>
+    <div class="nav-links">
+      <a href="./lab.html">Live Browser MPC Lab</a>
+      <a href="./report.html">Chaos &amp; AVX2 Report</a>
+      <a href="https://github.com/jdishongh3/cerberus-pq" target="_blank" rel="noopener">GitHub Repository</a>
+      <a href="https://github.com/jdishongh3" target="_blank" rel="noopener">@jdishongh3</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="eyebrow">100.0% Pure C11 • 143 KB Stripped ELF • Zero OpenSSL Linked • 4/4 Live OpenSSL 3.6.5 Verified</div>
+    <h1>Zero-Reconstruction 3-of-5 Threshold Post-Quantum MPC in Pure C11 + 256-bit AVX2</h1>
+    <p class="lead">
+      <strong>Cerberus-PQ</strong> eliminates single-host private keys across both NIST post-quantum standards:
+      <strong>FIPS 204 ML-DSA-65</strong> threshold signing with Identifiable Byzantine Abort &amp; Proactive Epoch Refresh,
+      and <strong>FIPS 203 ML-KEM-768</strong> distributed decapsulation with exact custodian blame isolation —
+      accelerated by runtime-dispatched 256-bit AVX2 Montgomery NTT and validated live across a 5-node POSIX TCP cluster
+      and unmodified <strong>OpenSSL 3.6.5</strong>.
+    </p>
+    <div class="cta-row">
+      <a class="cta" href="./lab.html">Launch Live 3-of-5 Browser MPC Studio &rarr;</a>
+      <a class="cta sec" href="./report.html">Inspect 16/16 Chaos &amp; AVX2 Report</a>
+      <a class="cta sec" href="https://github.com/jdishongh3/cerberus-pq" target="_blank" rel="noopener">View Source on GitHub</a>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="val">143 KB</div><div class="lbl">Stripped Pure C11 ELF (libc + libm only)</div></div>
+      <div class="kpi"><div class="val ok">4/4 LIVE</div><div class="lbl">OpenSSL 3.6.5 Bilateral &amp; X.509 Proofs</div></div>
+      <div class="kpi"><div class="val">2.26&times;</div><div class="lbl">AVX2 Montgomery NTT Speedup (ML-DSA)</div></div>
+      <div class="kpi"><div class="val">93.1 &mu;s</div><div class="lbl">3-of-5 Threshold ML-KEM-768 Decaps</div></div>
+      <div class="kpi"><div class="val">19.0 ms</div><div class="lbl">5-Node TCP Threshold ML-DSA-65 Sign</div></div>
+      <div class="kpi"><div class="val ok">16/16 PASS</div><div class="lbl">GCC 16 &amp; Clang 21 (ASan + UBSan + TSan)</div></div>
+    </div>
+  </section>
+
+  <h2>Six Architectural Guarantees</h2>
+  <section class="pillars">
+    <article class="pillar">
+      <h3>1. Zero-Reconstruction 3-of-5 Threshold ML-DSA-65</h3>
+      <p>Combinatorial Replicated Secret Sharing (10 additive sub-shares, 6 per party) ensures every pair of colluding nodes misses at least 1 share while any 3-of-5 quorum emits standard 3,309-byte FIPS 204 signatures verified live by OpenSSL 3.6.5.</p>
+    </article>
+    <article class="pillar">
+      <h3>2. Identifiable Byzantine Abort &amp; Auto-Failover</h3>
+      <p>Round-1 SHA3-256 commitment locks catch R2 nonce equivocation (Wagner/ROS); Round-3 linear consistency checks <code>||w_i - (A z_i - c T_i)||_&infin; &lt; 384</code> catch 1-unit partial forgery at norm &gt; 4,188,000, automatically expelling up to 2 traitors and halting safely on &ge; 3.</p>
+    </article>
+    <article class="pillar">
+      <h3>3. Proactive Epoch Share Refresh</h3>
+      <p>Zero-sum polynomial refresh rotates every custodian's secret shares across epochs in <strong>523 &mu;s</strong> while preserving the exact 1,952-byte joint public key bit-for-bit and rejecting stale-epoch shares.</p>
+    </article>
+    <article class="pillar">
+      <h3>4. 3-of-5 Threshold ML-KEM-768 + Blame Isolation</h3>
+      <p>Unmodified OpenSSL 3.6.5 encapsulates to the single 1,184-byte joint EK. Three custodians compute partial inner products without reconstructing <code>s</code>; single-replacement FO re-encryption isolates corrupt custodians while preserving CCA2 implicit rejection on 1-bit CT flips.</p>
+    </article>
+    <article class="pillar">
+      <h3>5. Runtime-Dispatched 256-bit AVX2 Montgomery NTT</h3>
+      <p>Hand-tuned 8-wide <code>int32</code> (<code>q=8380417</code>) and 16-wide <code>int16</code> (<code>q=3329</code>) AVX2 kernels with 0/16,384 coefficient diff against the scalar reference and automatic portable fallback on non-AVX2 CPUs.</p>
+    </article>
+    <article class="pillar">
+      <h3>6. Live 5-Node POSIX TCP MPC &amp; Threshold X.509v3 CA</h3>
+      <p>Five concurrent <code>pthread</code> TCP daemons (<code>TCP_NODELAY</code>, ThreadSanitizer-clean) execute distributed signing/decapsulation with wire traitor expulsion, and mint RFC 5280 PQ X.509v3 Root + Leaf chains validated <code>OK</code> by <code>openssl verify</code>.</p>
+    </article>
+  </section>
+
+  <h2>Measured Performance (GCC 16 <code>-O3</code>, AVX2 Active, Linux x86_64)</h2>
+  <div class="panel">
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Operation</th><th>Iterations</th><th>Avg Latency</th><th>Throughput</th><th>Verification</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>ML-DSA-65 NTT + InvNTT (AVX2 8-wide)</td><td class="num">12,000</td><td class="num">3.5 &mu;s</td><td class="num">287,548 ops/s</td><td><span class="badge">2.26&times; vs Scalar</span></td></tr>
+          <tr><td>ML-KEM-768 NTT + InvNTT (AVX2 16-wide)</td><td class="num">20,000</td><td class="num">3.8 &mu;s</td><td class="num">261,668 ops/s</td><td><span class="badge">1.85&times; vs Scalar</span></td></tr>
+          <tr><td>3-of-5 Threshold ML-KEM-768 Decaps (0 recon)</td><td class="num">200</td><td class="num">93.1 &mu;s</td><td class="num">10,742 ops/s</td><td><span class="badge">OpenSSL 3.6.5 OK</span></td></tr>
+          <tr><td>Standard ML-KEM-768 Encaps + Decaps (AVX2)</td><td class="num">600</td><td class="num">180.9 &mu;s</td><td class="num">5,527 ops/s</td><td><span class="badge">FIPS 203 Exact</span></td></tr>
+          <tr><td>3-of-5 Proactive Epoch Share Refresh</td><td class="num">20</td><td class="num">523.4 &mu;s</td><td class="num">1,911 ops/s</td><td><span class="badge">1,952B PK Invariant</span></td></tr>
+          <tr><td>Standard ML-DSA-65 Sign + Verify (AVX2)</td><td class="num">120</td><td class="num">1.06 ms</td><td class="num">942 ops/s</td><td><span class="badge">OpenSSL 3.6.5 OK</span></td></tr>
+          <tr><td>3-of-5 Threshold ML-DSA-65 Sign (In-Process)</td><td class="num">8</td><td class="num">14.68 ms</td><td class="num">68.1 ops/s</td><td><span class="badge">OpenSSL 3.6.5 OK</span></td></tr>
+          <tr><td>Live 5-Node POSIX TCP Threshold ML-DSA-65</td><td class="num">3</td><td class="num">19.02 ms</td><td class="num">52.6 ops/s</td><td><span class="badge">TSan Clean</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h2>Build &amp; Verify Locally in One Command</h2>
+  <div class="arch-box">git clone https://github.com/jdishongh3/cerberus-pq.git &amp;&amp; cd cerberus-pq
+make check                         # Release + GCC ASan/UBSan + Clang ASan/UBSan + TSan
+./cerberus-pq openssl-interop      # Live 4-way OpenSSL 3.5+/3.6.5 threshold &amp; X.509 proof
+./cerberus-pq mint-threshold-ca --out /tmp/ca_demo
+openssl verify -CAfile /tmp/ca_demo/threshold_ca.pem /tmp/ca_demo/threshold_leaf.pem</div>
+
+  <footer>
+    <span>Built by <a href="https://github.com/jdishongh3">Jacob William Dishongh (@jdishongh3)</a> — MIT Licensed</span>
+    <span><a href="./lab.html">Live MPC Lab</a> &middot; <a href="./report.html">Chaos Report</a> &middot; <a href="https://github.com/jdishongh3/cerberus-pq">Source</a></span>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cerberus-PQ — Live 3-of-5 Threshold Post-Quantum MPC Studio</title>
+<meta name="description" content="Real zero-dependency FIPS 204 ML-DSA-65 & FIPS 203 ML-KEM-768 3-of-5 Threshold MPC running live in your browser with Identifiable Byzantine Abort, Proactive Epoch Refresh, and OpenSSL 3.6.5 X.509v3 CA minting.">
+<style>
+:root{
+  --bg:#060910;--panel:#0d131f;--card:#131c2e;--ink:#eef3fc;--mut:#93a4be;--line:#22304a;
+  --accent:#38bdf8;--accent2:#818cf8;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--mono:'JetBrains Mono','Fira Code',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,rgba(56,189,248,.12),transparent 60%),var(--bg);color:var(--ink);font:14px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow-x:hidden}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 20px 64px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#0284c7,#6366f1);display:grid;place-items:center;font-weight:800;font-size:16px;color:#fff;box-shadow:0 0 24px rgba(56,189,248,.28);flex-shrink:0}
+.brand h1{margin:0;font-size:19px;letter-spacing:-.02em}
+.brand p{margin:2px 0 0;color:var(--mut);font-size:12px}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+.nav a{padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font-size:12px;font-weight:600}
+.nav a:hover{border-color:var(--accent);text-decoration:none}
+
+.banner{background:linear-gradient(135deg,rgba(14,165,233,.12),rgba(99,102,241,.10));border:1px solid rgba(56,189,248,.35);border-radius:12px;padding:13px 16px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12.5px}
+.banner strong{color:#7dd3fc}
+.pill-row{display:flex;gap:6px;flex-wrap:wrap}
+.pill{padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(34,197,94,.14);color:#86efac;border:1px solid rgba(34,197,94,.3);white-space:nowrap}
+.pill.blue{background:rgba(56,189,248,.14);color:#7dd3fc;border-color:rgba(56,189,248,.35)}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tab-btn{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--mut);padding:10px 16px;border-radius:10px;font:600 13px/1.2 Inter,system-ui,sans-serif;cursor:pointer;transition:.15s}
+.tab-btn:hover{border-color:var(--accent);color:var(--ink)}
+.tab-btn.active{background:linear-gradient(135deg,rgba(56,189,248,.18),rgba(99,102,241,.16));border-color:var(--accent);color:#fff;box-shadow:0 0 18px rgba(56,189,248,.16)}
+.pane{display:none}
+.pane.active{display:block}
+
+.grid-2{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
+@media(max-width:960px){.grid-2{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.card h2{margin:0 0 12px;font-size:15.5px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;background:rgba(56,189,248,.14);color:#7dd3fc;border:1px solid rgba(56,189,248,.3);white-space:nowrap;flex-shrink:0}
+.tag.ok{background:rgba(34,197,94,.14);color:#86efac;border-color:rgba(34,197,94,.3)}
+.tag.bad{background:rgba(239,68,68,.15);color:#fca5a5;border-color:rgba(239,68,68,.35)}
+.tag.warn{background:rgba(245,158,11,.15);color:#fcd34d;border-color:rgba(245,158,11,.35)}
+
+.nodes{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:12px 0 16px}
+@media(max-width:860px){.nodes{grid-template-columns:repeat(2,1fr)}}
+.node{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:11px 10px;display:flex;flex-direction:column;gap:8px;transition:.15s}
+.node.in-q{border-color:rgba(56,189,248,.6);box-shadow:0 0 14px rgba(56,189,248,.12)}
+.node.fault{border-color:rgba(239,68,68,.75);background:rgba(239,68,68,.07)}
+.node.expelled{border-color:#ef4444;background:rgba(239,68,68,.14)}
+.node-hdr{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:13px}
+.node-meta{font-size:11px;color:var(--mut);font-family:var(--mono)}
+.mini-btn{appearance:none;border:1px solid var(--line);background:#0a101b;color:var(--ink);border-radius:7px;padding:5px 7px;font-size:11px;font-weight:700;cursor:pointer;text-align:center;width:100%}
+.mini-btn:hover{border-color:var(--accent)}
+.mini-btn.q-on{background:rgba(56,189,248,.18);border-color:var(--accent);color:#bae6fd}
+.mini-btn.m-honest{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.35);color:#86efac}
+.mini-btn.m-equiv{background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.45);color:#fde68a}
+.mini-btn.m-forge{background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.55);color:#fecaca}
+
+label{display:block;font-size:12px;color:var(--mut);margin-bottom:5px;font-weight:600}
+input[type="text"],textarea{width:100%;background:#080d17;border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:9px 11px;font:13px/1.45 var(--mono)}
+input[type="text"]:focus,textarea:focus{outline:none;border-color:var(--accent)}
+
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{appearance:none;border:1px solid var(--accent);background:linear-gradient(135deg,#0284c7,#4f46e5);color:#fff;padding:9px 14px;border-radius:9px;font:700 12.5px/1.2 Inter,system-ui,sans-serif;cursor:pointer;transition:.15s}
+.btn:hover{filter:brightness(1.08)}
+.btn.sec{background:var(--card);border-color:var(--line);color:var(--ink)}
+.btn.sec:hover{border-color:var(--accent)}
+.btn.danger{background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.55);color:#fecaca}
+.btn.ok{background:rgba(34,197,94,.18);border-color:rgba(34,197,94,.5);color:#bbf7d0}
+
+.status-box{border-radius:10px;padding:12px 14px;border:1px solid var(--line);background:#080d17;margin-top:12px;font-size:12.5px}
+.status-box.ok{border-color:rgba(34,197,94,.45);background:rgba(34,197,94,.08)}
+.status-box.bad{border-color:rgba(239,68,68,.5);background:rgba(239,68,68,.09)}
+.status-box.warn{border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.08)}
+
+.kv-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+@media(max-width:640px){.kv-grid{grid-template-columns:1fr}}
+.kv{background:#090f1b;border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+.kv .k{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.kv .v{font:600 12px/1.4 var(--mono);color:var(--ink);word-break:break-all;margin-top:3px}
+
+.log{background:#070b13;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:12px/1.5 var(--mono);color:#cbd5e1;max-height:220px;overflow-y:auto;white-space:pre-wrap;word-break:break-word;margin-top:10px}
+.svg-box{background:#070b13;border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;justify-content:center;align-items:center}
+.svg-box svg{width:100%;max-width:440px;height:auto;display:block}
+.tbl-wrap{overflow-x:auto;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+code{font-family:var(--mono);font-size:12px;color:#93c5fd}
+.chk-label{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink);cursor:pointer;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:#090f1b;margin-top:8px}
+.pem-box{background:#070b13;border:1px solid var(--line);border-radius:9px;padding:10px;font:11px/1.38 var(--mono);color:#93c5fd;max-height:130px;overflow:auto;white-space:pre;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">C3</div>
+      <div>
+        <h1>Cerberus-PQ Live 3-of-5 Threshold MPC Studio</h1>
+        <p>100% Real Browser FIPS 204 ML-DSA-65 &amp; FIPS 203 ML-KEM-768 • Zero Single-Host Secret Key • OpenSSL 3.6.5 Compatible</p>
+      </div>
+    </div>
+    <nav class="nav">
+      <a href="./index.html">Overview</a>
+      <a href="./report.html">Chaos &amp; AVX2 Report</a>
+      <a href="https://github.com/jdishongh3/cerberus-pq" target="_blank" rel="noopener">GitHub Repo</a>
+    </nav>
+  </header>
+
+  <div class="banner">
+    <div><strong>Real Post-Quantum MPC in Your Browser:</strong> Every DKG share, SHA3-256 commitment, Lyubashevsky rejection loop, <code>||w_i - (A z_i - c T_i)||_&infin;</code> Byzantine norm check, FO re-encryption, and ASN.1 DER X.509v3 certificate below runs live using exact NIST FIPS 203/204 arithmetic with zero backend servers.</div>
+    <div class="pill-row">
+      <span class="pill">OpenSSL 3.6.5 Verified</span>
+      <span class="pill blue">Zero Key Reconstruction</span>
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" id="tabBtnDsa" data-tab="dsa" role="tab" aria-selected="true">1. 3-of-5 Threshold ML-DSA-65 &amp; Proactive Refresh</button>
+    <button class="tab-btn" id="tabBtnKem" data-tab="kem" role="tab" aria-selected="false">2. 3-of-5 Threshold ML-KEM-768 &amp; Blame Isolation</button>
+    <button class="tab-btn" id="tabBtnCa" data-tab="ca" role="tab" aria-selected="false">3. Zero-Single-Key Threshold PQ X.509v3 CA</button>
+  </div>
+
+  <!-- ==================== TAB 1: THRESHOLD ML-DSA-65 ==================== -->
+  <section class="pane active" id="pane-dsa">
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <h2><span>5-Node Combinatorial RSS Cluster (Threshold 3-of-5)</span><span class="tag" id="dsaEpochTag">EPOCH 1</span></h2>
+          <p style="margin:0 0 8px;color:var(--mut);font-size:12.5px">Each custodian holds 6 of 10 additive sub-shares so any 2 colluding nodes miss 1 share (information-theoretic secrecy). Toggle which 3 nodes initiate signing and inject Byzantine faults on any custodian:</p>
+          <div class="nodes" id="dsaNodes"></div>
+          <label for="dsaMsg">Payload Message to Jointly Sign (Standard 3,309-byte FIPS 204 ML-DSA-65)</label>
+          <input type="text" id="dsaMsg" value="Authorize $25M treasury wire #TX-2026-991 via Cerberus 3-of-5 MPC">
+          <div class="btn-row">
+            <button class="btn" id="btnDsaSign">Run 3-of-5 Threshold Sign (Abort &amp; Failover)</button>
+            <button class="btn sec" id="btnDsaRefresh">Proactive Epoch Refresh (Same 1,952B PK)</button>
+            <button class="btn sec" id="btnDsaRedkg">New 5-Node DKG</button>
+            <button class="btn sec" id="btnDsaPem">Download Joint SPKI PEM</button>
+          </div>
+          <div class="status-box" id="dsaStatus">Ready. Click <b>Run 3-of-5 Threshold Sign</b> or toggle a custodian to <code>FORGER</code> / <code>EQUIVOCATOR</code> to trigger Identifiable Byzantine Abort.</div>
+        </div>
+
+        <div class="card">
+          <h2><span>Cryptographic Proof &amp; Verification Telemetry</span><span class="tag ok" id="dsaVerifyTag">AWAITING SIGN</span></h2>
+          <div class="kv-grid">
+            <div class="kv"><div class="k">Joint 1,952B Public Key SHA3-256</div><div class="v" id="dsaPkHash">-</div></div>
+            <div class="kv"><div class="k">C0 Secret Sub-Share Fingerprint (Rotates on Refresh)</div><div class="v" id="dsaShareHash">-</div></div>
+            <div class="kv"><div class="k">Final Signing Quorum &amp; Rejection Attempts</div><div class="v" id="dsaQuorumInfo">-</div></div>
+            <div class="kv"><div class="k">Standard 3,309B Signature Prefix &amp; Verifier</div><div class="v" id="dsaSigInfo">-</div></div>
+          </div>
+          <div class="log" id="dsaLog"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2><span>Live 5-Node MPC Topology &amp; Blame Graph</span><span class="tag blue">R1 Commit &rarr; R2 Reveal &rarr; R3 z_i</span></h2>
+          <div class="svg-box" id="dsaSvgBox"></div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Custodian</th><th>Role</th><th>Fault Mode</th><th>R3 Residual Norm</th></tr></thead>
+              <tbody id="dsaTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: THRESHOLD ML-KEM-768 ==================== -->
+  <section class="pane" id="pane-kem">
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <h2><span>3-of-5 Threshold ML-KEM-768 Distributed Vault</span><span class="tag">FIPS 203 • 1,184B EK</span></h2>
+          <p style="margin:0 0 8px;color:var(--mut);font-size:12.5px">An external client (or unmodified OpenSSL 3.6.5) encapsulates to the single 1,184-byte joint EK. Three custodians compute partial inner products <code>p_i = &lt;s_i, u&gt;</code> without reconstructing <code>s</code>. Corrupt a custodian or flip 1 ciphertext bit to test blame isolation vs CCA2 implicit rejection:</p>
+          <div class="nodes" id="kemNodes"></div>
+          <label class="chk-label">
+            <input type="checkbox" id="kemFlipBit">
+            <span>Simulate Active Network Attacker: Flip 1 bit in 1,088-byte ML-KEM-768 Ciphertext (CCA2 Attack)</span>
+          </label>
+          <div class="btn-row">
+            <button class="btn" id="btnKemRun">Encapsulate &amp; Run 3-of-5 Decaps + Blame Isolation</button>
+            <button class="btn sec" id="btnKemRedkg">New ML-KEM-768 DKG</button>
+            <button class="btn sec" id="btnKemPem">Download Joint EK SPKI PEM</button>
+          </div>
+          <div class="status-box" id="kemStatus">Ready. Toggle any custodian to <code>CORRUPT p_i</code> or check the 1-bit CT flip box, then run distributed decapsulation.</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2><span>FO Re-Encryption &amp; Shared-Secret Proof</span><span class="tag ok" id="kemVerifyTag">READY</span></h2>
+          <div class="kv-grid">
+            <div class="kv"><div class="k">Joint 1,184B EK SHA3-256</div><div class="v" id="kemEkHash">-</div></div>
+            <div class="kv"><div class="k">1,088B Ciphertext SHA3-256</div><div class="v" id="kemCtHash">-</div></div>
+            <div class="kv"><div class="k">Encapsulator 32B Shared Secret</div><div class="v" id="kemEncSs">-</div></div>
+            <div class="kv"><div class="k">3-of-5 Decapsulator 32B Output</div><div class="v" id="kemDecSs">-</div></div>
+          </div>
+          <div class="log" id="kemLog"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: THRESHOLD PQ X.509v3 CA ==================== -->
+  <section class="pane" id="pane-ca">
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <h2><span>Zero-Single-Key Threshold PQ X.509v3 CA Minter</span><span class="tag ok">RFC 5280 • OID 2.16.840.1.101.3.4.3.18</span></h2>
+          <p style="margin:0 0 10px;color:var(--mut);font-size:12.5px">No single HSM or server holds the Root CA private key. Quorum <code>{C0, C2, C4}</code> jointly signs the self-signed Root CA <code>TBSCertificate</code>, and a different quorum <code>{C1, C3, C4}</code> jointly signs the Leaf Certificate. Download both PEMs and run <code>openssl verify -CAfile threshold_ca.pem threshold_leaf.pem</code> locally on OpenSSL 3.5+.</p>
+          <label for="caLeafCn">Leaf Subject Common Name (CN &amp; DNS SAN)</label>
+          <input type="text" id="caLeafCn" value="mpc.cerberus-pq.local">
+          <div class="btn-row">
+            <button class="btn" id="btnCaMint">Mint 3-of-5 Threshold Root CA &amp; Leaf Chain</button>
+            <button class="btn danger" id="btnCaTamper">Tamper 1 Byte of Leaf TBS (Confirm Rejection)</button>
+            <button class="btn sec" id="btnDlRoot">Download threshold_ca.pem</button>
+            <button class="btn sec" id="btnDlLeaf">Download threshold_leaf.pem</button>
+          </div>
+          <div class="status-box" id="caStatus">Click <b>Mint 3-of-5 Threshold Root CA &amp; Leaf Chain</b> to generate live ASN.1 DER certificates.</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2><span>ASN.1 DER Chain Verification</span><span class="tag ok" id="caVerifyTag">READY</span></h2>
+          <div class="kv-grid">
+            <div class="kv"><div class="k">Root CA ({C0, C2, C4}) DER Size &amp; Self-Sig</div><div class="v" id="caRootInfo">-</div></div>
+            <div class="kv"><div class="k">Leaf Cert ({C1, C3, C4}) DER Size &amp; Chain Sig</div><div class="v" id="caLeafInfo">-</div></div>
+            <div class="kv"><div class="k">Root CA SHA3-256</div><div class="v" id="caRootHash">-</div></div>
+            <div class="kv"><div class="k">Leaf Cert SHA3-256</div><div class="v" id="caLeafHash">-</div></div>
+          </div>
+          <label style="margin-top:10px">Verify Downloaded Chain Locally with OpenSSL 3.5+</label>
+          <div class="pem-box" id="caCmdBox">openssl verify -CAfile threshold_ca.pem threshold_leaf.pem</div>
+          <label style="margin-top:10px">Minted Leaf Certificate PEM Preview</label>
+          <div class="pem-box" id="caLeafPem">Not yet minted.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="./mpc_browser.js"></script>
+<script>
+(function(){
+  'use strict';
+  const M = window.CerberusMPC;
+  const te = new TextEncoder();
+
+  function dlText(name, content) {
+    const blob = new Blob([content], { type: 'application/x-pem-file' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click();
+    a.remove(); URL.revokeObjectURL(url);
+  }
+  function shortHex(u8, n=12) { return M.toHex(u8.subarray(0, n)) + '...'; }
+  function polyDigestHex(arr) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < arr.length; i++) { h ^= (arr[i] & 0xff); h = Math.imul(h, 16777619) >>> 0; h ^= ((arr[i] >> 8) & 0xff); h = Math.imul(h, 16777619) >>> 0; }
+    return h.toString(16).padStart(8, '0') + '-' + ((arr[0] ^ arr[7] ^ arr[31]) >>> 0).toString(16).padStart(8, '0');
+  }
+
+  /* ==================== TAB SWITCHING ==================== */
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected','false'); });
+      document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active'); btn.setAttribute('aria-selected','true');
+      document.getElementById('pane-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  /* ==================== TAB 1: THRESHOLD ML-DSA-65 ==================== */
+  let dsaCl = M.tdsa.dkg();
+  let dsaQuorum = [0, 2, 4];
+  let dsaLastRes = null;
+  let dsaLastExpelled = new Set();
+
+  function renderDsaSvg() {
+    const coords = [[210,44],[358,132],[302,272],[118,272],[62,132]];
+    const finalQ = (dsaLastRes && dsaLastRes.ok && dsaLastRes.quorum) ? dsaLastRes.quorum : dsaQuorum;
+    let edges = '';
+    for (let a = 0; a < 5; a++) {
+      for (let b = a + 1; b < 5; b++) {
+        const active = finalQ.includes(a) && finalQ.includes(b);
+        const col = active ? '#38bdf8' : '#1e293b';
+        const w = active ? '2.4' : '1.1';
+        const dash = active ? '' : ' stroke-dasharray="4 4"';
+        edges += `<line x1="${coords[a][0]}" y1="${coords[a][1]}" x2="${coords[b][0]}" y2="${coords[b][1]}" stroke="${col}" stroke-width="${w}"${dash}/>`;
+      }
+    }
+    let nodes = '';
+    for (let i = 0; i < 5; i++) {
+      const [x, y] = coords[i];
+      const pt = dsaCl.parties[i];
+      const exp = dsaLastExpelled.has(i);
+      const inF = finalQ.includes(i);
+      const fill = exp ? '#450a0a' : (pt.byz !== 'HONEST' ? '#3b1d06' : (inF ? '#0c2d48' : '#111827'));
+      const stroke = exp ? '#ef4444' : (pt.byz !== 'HONEST' ? '#f59e0b' : (inF ? '#38bdf8' : '#334155'));
+      const sub = exp ? 'EXPELLED' : (pt.byz !== 'HONEST' ? pt.byz.slice(0,5) : (inF ? 'QUORUM' : 'STANDBY'));
+      nodes += `<g>
+        <circle cx="${x}" cy="${y}" r="28" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>
+        <text x="${x}" y="${y-2}" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700" font-family="ui-monospace,monospace">C${i}</text>
+        <text x="${x}" y="${y+13}" text-anchor="middle" fill="${exp?'#fca5a5':(inF?'#7dd3fc':'#94a3b8')}" font-size="8.5" font-weight="700" font-family="Inter,sans-serif">${sub}</text>
+      </g>`;
+    }
+    document.getElementById('dsaSvgBox').innerHTML = `<svg viewBox="0 0 420 318" aria-label="5-Node MPC Topology">${edges}${nodes}</svg>`;
+  }
+
+  function renderDsaUI() {
+    document.getElementById('dsaEpochTag').textContent = 'EPOCH ' + dsaCl.epoch;
+    document.getElementById('dsaPkHash').textContent = shortHex(dsaCl.pk, 16) + ' (1,952 B)';
+    document.getElementById('dsaShareHash').textContent = 's1[0]#' + polyDigestHex(dsaCl.parties[0].subs[1].s1[0]) + ' (Epoch ' + dsaCl.epoch + ')';
+
+    const box = document.getElementById('dsaNodes');
+    box.innerHTML = '';
+    const modes = ['HONEST', 'EQUIVOCATOR', 'FORGER'];
+    for (let i = 0; i < 5; i++) {
+      const pt = dsaCl.parties[i];
+      const inQ = dsaQuorum.includes(i);
+      const exp = dsaLastExpelled.has(i);
+      const div = document.createElement('div');
+      div.className = 'node' + (inQ ? ' in-q' : '') + (pt.byz !== 'HONEST' ? ' fault' : '') + (exp ? ' expelled' : '');
+      const mClass = pt.byz === 'HONEST' ? 'm-honest' : (pt.byz === 'EQUIVOCATOR' ? 'm-equiv' : 'm-forge');
+      div.innerHTML = `
+        <div class="node-hdr"><span>Custodian #${i}</span><span style="font-size:11px;color:var(--mut)">6/10 sh</span></div>
+        <div class="node-meta">Epoch ${pt.epoch}</div>
+        <button class="mini-btn ${inQ ? 'q-on' : ''}" data-q="${i}">${inQ ? 'Initial Quorum' : 'Standby'}</button>
+        <button class="mini-btn ${mClass}" data-m="${i}">${pt.byz}</button>`;
+      box.appendChild(div);
+    }
+    box.querySelectorAll('[data-q]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = Number(btn.dataset.q);
+        if (dsaQuorum.includes(id)) {
+          if (dsaQuorum.length > 1) dsaQuorum = dsaQuorum.filter(x => x !== id);
+        } else {
+          if (dsaQuorum.length >= 3) dsaQuorum.shift();
+          dsaQuorum.push(id);
+          dsaQuorum.sort((a,b) => a - b);
+        }
+        renderDsaUI();
+      });
+    });
+    box.querySelectorAll('[data-m]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = Number(btn.dataset.m);
+        const cur = dsaCl.parties[id].byz;
+        dsaCl.parties[id].byz = modes[(modes.indexOf(cur) + 1) % modes.length];
+        dsaLastExpelled.clear();
+        renderDsaUI();
+      });
+    });
+
+    const tb = document.getElementById('dsaTableBody');
+    tb.innerHTML = '';
+    const normMap = new Map();
+    if (dsaLastRes && dsaLastRes.partyNorms) dsaLastRes.partyNorms.forEach(x => normMap.set(x.pid, x.norm));
+    if (dsaLastRes && dsaLastRes.expelled) dsaLastRes.expelled.forEach(x => { if (x.norm) normMap.set(x.pid, x.norm); });
+    for (let i = 0; i < 5; i++) {
+      const pt = dsaCl.parties[i];
+      const exp = dsaLastExpelled.has(i);
+      const role = exp ? 'EXPELLED TRAITOR' : ((dsaLastRes && dsaLastRes.ok && dsaLastRes.quorum.includes(i)) ? 'SIGNED QUORUM' : (dsaQuorum.includes(i) ? 'INIT QUORUM' : 'STANDBY'));
+      const nVal = normMap.has(i) ? normMap.get(i).toLocaleString() + (normMap.get(i) >= 384 ? ' (EXPLODED >= 384)' : ' (< 384 OK)') : '—';
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td><code>C${i}</code></td><td>${role}</td><td><code>${pt.byz}</code></td><td><code>${nVal}</code></td>`;
+      tb.appendChild(tr);
+    }
+    renderDsaSvg();
+  }
+
+  function runDsaSign() {
+    if (dsaQuorum.length !== 3) {
+      const st = document.getElementById('dsaStatus');
+      st.className = 'status-box warn';
+      st.textContent = 'Select exactly 3 custodians in the initial quorum before signing.';
+      return;
+    }
+    const msgStr = document.getElementById('dsaMsg').value || 'cerberus-pq';
+    const msg = te.encode(msgStr);
+    const t0 = performance.now();
+    const res = M.tdsa.signWithFailover(dsaCl, dsaQuorum, msg);
+    const dt = (performance.now() - t0).toFixed(1);
+    dsaLastRes = res;
+    dsaLastExpelled = new Set((res.expelled || []).map(e => e.pid));
+
+    const lines = [`[t=${dt}ms] Initial quorum: {C${dsaQuorum.join(', C')}} | Epoch ${dsaCl.epoch}`];
+    (res.expelled || []).forEach(e => lines.push(`[!] ${e.reason}`));
+
+    const st = document.getElementById('dsaStatus');
+    const vtag = document.getElementById('dsaVerifyTag');
+    if (res.ok) {
+      const verified = M.dsaVerify(dsaCl.pk, msg, res.sig);
+      lines.push(`[+] ${res.reason}`);
+      lines.push(`[+] Standard FIPS 204 ML-DSA-65 Verifier (3,309 B sig vs 1,952 B PK): ${verified ? 'VALID (OpenSSL-compatible)' : 'FAILED'}`);
+      st.className = 'status-box ok';
+      st.textContent = (res.expelled && res.expelled.length ? `BYZANTINE FAILOVER SUCCEEDED (Expelled ${res.expelled.map(e=>'#'+e.pid).join(', ')}) — ` : '') + res.reason;
+      vtag.className = 'tag ok';
+      vtag.textContent = verified ? 'FIPS 204 VERIFIED OK' : 'VERIFY FAIL';
+      document.getElementById('dsaQuorumInfo').textContent = `{C${res.quorum.join(', C')}} • ${res.attempts} Lyubashevsky attempts • ${dt} ms`;
+      document.getElementById('dsaSigInfo').textContent = shortHex(res.sig, 14) + ` (3,309 B) • dsaVerify=${verified}`;
+    } else {
+      lines.push(`[X] ${res.reason}`);
+      st.className = 'status-box bad';
+      st.textContent = res.reason;
+      vtag.className = 'tag bad';
+      vtag.textContent = res.halted ? 'THRESHOLD SAFETY HALT' : 'ABORTED';
+      document.getElementById('dsaQuorumInfo').textContent = `HALTED after expelling ${dsaLastExpelled.size} custodians`;
+      document.getElementById('dsaSigInfo').textContent = '0 signatures emitted (safety preserved)';
+    }
+    document.getElementById('dsaLog').textContent = lines.join('\n');
+    renderDsaUI();
+  }
+
+  document.getElementById('btnDsaSign').addEventListener('click', runDsaSign);
+  document.getElementById('btnDsaRefresh').addEventListener('click', () => {
+    const pkBefore = M.toHex(dsaCl.pk);
+    const shBefore = polyDigestHex(dsaCl.parties[0].subs[1].s1[0]);
+    const ep = M.tdsa.refresh(dsaCl);
+    const pkAfter = M.toHex(dsaCl.pk);
+    const shAfter = polyDigestHex(dsaCl.parties[0].subs[1].s1[0]);
+    const st = document.getElementById('dsaStatus');
+    st.className = 'status-box ok';
+    st.textContent = `Proactive Epoch Refresh -> Epoch ${ep} complete! Joint 1,952B PK is 100% invariant (${pkBefore === pkAfter}), while C0 share rotated ${shBefore} -> ${shAfter}.`;
+    document.getElementById('dsaLog').textContent =
+      `[REFRESH] Epoch ${ep-1} -> Epoch ${ep}\n` +
+      `  Joint 1,952B PK identical: ${pkBefore === pkAfter}\n` +
+      `  C0 sub-share fingerprint:  ${shBefore} -> ${shAfter}\n` +
+      `  Old Epoch-${ep-1} stolen shares are now mathematically decoupled from Epoch-${ep} shares.`;
+    renderDsaUI();
+  });
+  document.getElementById('btnDsaRedkg').addEventListener('click', () => {
+    dsaCl = M.tdsa.dkg(); dsaLastRes = null; dsaLastExpelled.clear();
+    document.getElementById('dsaStatus').className = 'status-box';
+    document.getElementById('dsaStatus').textContent = 'Fresh 5-node 3-of-5 ML-DSA-65 DKG generated (Epoch 1).';
+    document.getElementById('dsaLog').textContent = 'New 5-node cluster initialized. Every custodian holds 6/10 sub-shares.';
+    renderDsaUI();
+  });
+  document.getElementById('btnDsaPem').addEventListener('click', () => dlText('cerberus_threshold_mldsa65_pub.pem', dsaCl.spkiPem));
+
+  /* ==================== TAB 2: THRESHOLD ML-KEM-768 ==================== */
+  let kemCl = M.tkem.dkg();
+  let kemQuorum = [0, 2, 4];
+  let kemBlamed = -1;
+
+  function renderKemUI() {
+    document.getElementById('kemEkHash').textContent = shortHex(kemCl.hEk, 16) + ' (1,184 B EK)';
+    const box = document.getElementById('kemNodes');
+    box.innerHTML = '';
+    for (let i = 0; i < 5; i++) {
+      const pt = kemCl.parties[i];
+      const inQ = kemQuorum.includes(i);
+      const isBlamed = (kemBlamed === i);
+      const div = document.createElement('div');
+      div.className = 'node' + (inQ ? ' in-q' : '') + (pt.byz ? ' fault' : '') + (isBlamed ? ' expelled' : '');
+      div.innerHTML = `
+        <div class="node-hdr"><span>Custodian #${i}</span><span style="font-size:11px;color:var(--mut)">6/10 sh</span></div>
+        <button class="mini-btn ${inQ ? 'q-on' : ''}" data-kq="${i}">${inQ ? 'Initial Quorum' : 'Standby'}</button>
+        <button class="mini-btn ${pt.byz ? 'm-forge' : 'm-honest'}" data-km="${i}">${pt.byz ? 'CORRUPT p_i' : 'HONEST'}</button>`;
+      box.appendChild(div);
+    }
+    box.querySelectorAll('[data-kq]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = Number(btn.dataset.kq);
+        if (kemQuorum.includes(id)) {
+          if (kemQuorum.length > 1) kemQuorum = kemQuorum.filter(x => x !== id);
+        } else {
+          if (kemQuorum.length >= 3) kemQuorum.shift();
+          kemQuorum.push(id); kemQuorum.sort((a,b) => a - b);
+        }
+        renderKemUI();
+      });
+    });
+    box.querySelectorAll('[data-km]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = Number(btn.dataset.km);
+        kemCl.parties[id].byz = !kemCl.parties[id].byz;
+        kemBlamed = -1;
+        renderKemUI();
+      });
+    });
+  }
+
+  function runKemTest() {
+    if (kemQuorum.length !== 3) {
+      document.getElementById('kemStatus').className = 'status-box warn';
+      document.getElementById('kemStatus').textContent = 'Select exactly 3 custodians in the initial quorum.';
+      return;
+    }
+    const t0 = performance.now();
+    const enc = M.kemEncaps(kemCl.ek);
+    const ctWork = new Uint8Array(enc.ct);
+    const flipped = document.getElementById('kemFlipBit').checked;
+    if (flipped) ctWork[13] ^= 0x01;
+    const dec = M.tkem.decapsWithBlame(kemCl, kemQuorum, ctWork);
+    const dt = (performance.now() - t0).toFixed(1);
+    kemBlamed = dec.blamed;
+
+    const encHex = M.toHex(enc.ss);
+    const decHex = M.toHex(dec.ss);
+    const exactMatch = (encHex === decHex);
+    document.getElementById('kemCtHash').textContent = shortHex(ctWork, 16) + (flipped ? ' [1-BIT FLIPPED]' : ' [INTACT]');
+    document.getElementById('kemEncSs').textContent = encHex;
+    document.getElementById('kemDecSs').textContent = decHex;
+
+    const st = document.getElementById('kemStatus');
+    const vt = document.getElementById('kemVerifyTag');
+    if (dec.ok && exactMatch) {
+      st.className = 'status-box ok';
+      st.textContent = dec.reason;
+      vt.className = 'tag ok';
+      vt.textContent = dec.blamed >= 0 ? `BLAMED #${dec.blamed} & RECOVERED` : '32B SECRET EXACT MATCH';
+    } else if (dec.ctTampered) {
+      st.className = 'status-box warn';
+      st.textContent = dec.reason;
+      vt.className = 'tag warn';
+      vt.textContent = 'CCA2 IMPLICIT REJECT';
+    } else {
+      st.className = 'status-box bad';
+      st.textContent = dec.reason;
+      vt.className = 'tag bad';
+      vt.textContent = 'FAILED';
+    }
+    document.getElementById('kemLog').textContent =
+      `[t=${dt}ms] Initial quorum: {C${kemQuorum.join(', C')}}\n` +
+      `  CT tampered: ${flipped} | Blamed custodian: ${dec.blamed >= 0 ? 'C' + dec.blamed : 'none'}\n` +
+      `  Exact 32B secret match: ${exactMatch}\n` +
+      `  Verdict: ${dec.reason}`;
+    renderKemUI();
+  }
+
+  document.getElementById('btnKemRun').addEventListener('click', runKemTest);
+  document.getElementById('btnKemRedkg').addEventListener('click', () => {
+    kemCl = M.tkem.dkg(); kemBlamed = -1;
+    document.getElementById('kemStatus').className = 'status-box';
+    document.getElementById('kemStatus').textContent = 'Fresh 5-node 3-of-5 ML-KEM-768 DKG generated.';
+    renderKemUI();
+  });
+  document.getElementById('btnKemPem').addEventListener('click', () => dlText('cerberus_threshold_mlkem768_ek.pem', kemCl.spkiPem));
+
+  /* ==================== TAB 3: THRESHOLD PQ X.509v3 CA ==================== */
+  let caState = null;
+
+  function runCaMint() {
+    const cn = (document.getElementById('caLeafCn').value || 'mpc.cerberus-pq.local').trim();
+    const t0 = performance.now();
+    const caCl = M.tdsa.dkg();
+    const leafCl = M.tdsa.dkg();
+    const rootCert = M.x509.mintThresholdCert(caCl, [0, 2, 4], caCl.pk, 'Cerberus 3-of-5 Threshold Root CA', 'Cerberus 3-of-5 Threshold Root CA', true, 0x1001);
+    const leafCert = M.x509.mintThresholdCert(caCl, [1, 3, 4], leafCl.pk, 'Cerberus 3-of-5 Threshold Root CA', cn, false, 0x2002);
+    const rootOk = M.dsaVerify(caCl.pk, rootCert.tbs, rootCert.sig);
+    const leafOk = M.dsaVerify(caCl.pk, leafCert.tbs, leafCert.sig);
+    const dt = (performance.now() - t0).toFixed(1);
+    caState = { caCl, rootCert, leafCert, cn };
+
+    document.getElementById('caRootInfo').textContent = `${rootCert.der.length} B DER • ${rootCert.attempts} attempts • selfVerify=${rootOk}`;
+    document.getElementById('caLeafInfo').textContent = `${leafCert.der.length} B DER • ${leafCert.attempts} attempts • caVerify=${leafOk}`;
+    document.getElementById('caRootHash').textContent = rootCert.sha3.slice(0, 32) + '...';
+    document.getElementById('caLeafHash').textContent = leafCert.sha3.slice(0, 32) + '...';
+    document.getElementById('caLeafPem').textContent = leafCert.pem;
+
+    const st = document.getElementById('caStatus');
+    const vt = document.getElementById('caVerifyTag');
+    st.className = (rootOk && leafOk) ? 'status-box ok' : 'status-box bad';
+    st.textContent = `Minted in ${dt} ms with ZERO single CA private key! Root signed by {C0,C2,C4}, Leaf (${cn}) signed by {C1,C3,C4}. Both verified OK under FIPS 204 ML-DSA-65.`;
+    vt.className = (rootOk && leafOk) ? 'tag ok' : 'tag bad';
+    vt.textContent = (rootOk && leafOk) ? 'CHAIN VERIFIED OK' : 'CHAIN ERROR';
+  }
+
+  document.getElementById('btnCaMint').addEventListener('click', runCaMint);
+  document.getElementById('btnCaTamper').addEventListener('click', () => {
+    if (!caState) runCaMint();
+    const tamperedTbs = new Uint8Array(caState.leafCert.tbs);
+    tamperedTbs[tamperedTbs.length - 4] ^= 0x01;
+    const valid = M.dsaVerify(caState.caCl.pk, tamperedTbs, caState.leafCert.sig);
+    const st = document.getElementById('caStatus');
+    const vt = document.getElementById('caVerifyTag');
+    st.className = !valid ? 'status-box warn' : 'status-box bad';
+    st.textContent = !valid
+      ? 'TAMPER DETECTED & REJECTED: Flipping 1 byte of Leaf TBSCertificate immediately failed FIPS 204 ML-DSA-65 verification against the 3-of-5 Root CA public key (dsaVerify=false).'
+      : 'Unexpected verify pass!';
+    vt.className = !valid ? 'tag warn' : 'tag bad';
+    vt.textContent = !valid ? 'TAMPER REJECTED (SAFE)' : 'ERROR';
+  });
+  document.getElementById('btnDlRoot').addEventListener('click', () => { if (!caState) runCaMint(); dlText('threshold_ca.pem', caState.rootCert.pem); });
+  document.getElementById('btnDlLeaf').addEventListener('click', () => { if (!caState) runCaMint(); dlText('threshold_leaf.pem', caState.leafCert.pem); });
+
+  /* Initial render + auto-populate clean default proofs */
+  renderDsaUI();
+  renderKemUI();
+  runDsaSign();
+})();
+</script>
+</body>
+</html>

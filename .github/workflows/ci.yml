@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler:
+          - { name: "GCC", cc: "gcc" }
+          - { name: "Clang", cc: "clang" }
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compiler version & OpenSSL check
+        run: |
+          ${{ matrix.compiler.cc }} --version
+          openssl version || true
+
+      - name: Build & verify zero external crypto/C++ library linkage
+        run: |
+          make CC=${{ matrix.compiler.cc }} build
+          ls -lh cerberus-pq
+          ! ldd cerberus-pq | grep -iE 'ssl|crypto|oqs|sodium|mbed|wolf|stdc\+\+'
+
+      - name: Run full unit, AVX2 parity, MPC & TCP suite (Release -O3)
+        run: make CC=${{ matrix.compiler.cc }} test
+
+      - name: Run full test suite under ASan + UBSan
+        run: make CC=${{ matrix.compiler.cc }} asan
+
+      - name: Run 5-node TCP MPC suite under ThreadSanitizer (TSan)
+        run: make CC=${{ matrix.compiler.cc }} tsan
+
+      - name: Run 16-Attack Cerberus-PQ Chaos Suite & AVX2 Benchmarks
+        run: |
+          ./cerberus-pq chaos --report /tmp/cerberus_ci_report.html
+          ./cerberus-pq bench
